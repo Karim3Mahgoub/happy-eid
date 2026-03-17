@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eid Greeting</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      font-family: monospace;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #terminal {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 16px;
+      white-space: pre-wrap;
+      text-align: left;
+      width: 90%;
+      max-width: 800px;
+      color: #00ff00;
+    }
+    #greeting {
+      display: none; /* مخفي من البداية */
+      position: absolute;
+      top: 50%; /* في منتصف الصفحة */
+      left: 50%;
+      transform: translate(-50%, -50%); /* يظبطها في النص تمام */
+      font-family: 'Impact', sans-serif;
+      font-size: 100px; /* حجم مناسب للجملة */
+      font-weight: bold;
+      line-height: 1;
+      white-space: nowrap;
+      color: #c0c0c0;
+      text-shadow: 0 0 25px #ffffff, 0 0 60px #999999;
+      animation: fadeInScale 3s ease forwards, shine 5s infinite alternate;
+      z-index: 2;
+    }
+    @keyframes fadeInScale {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes shine {
+      from { text-shadow: 0 0 25px #ffffff, 0 0 60px #999999; }
+      to { text-shadow: 0 0 50px #ffffff, 0 0 100px #cccccc; }
+    }
+
+    /* دخان الخلفية */
+    .smoke-bg {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: drift 15s infinite;
+      z-index: 1;
+    }
+    .smoke-bg:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+    .smoke-bg:nth-child(2) { top: 30%; right: 15%; animation-delay: 5s; }
+    .smoke-bg:nth-child(3) { bottom: 20%; left: 25%; animation-delay: 10s; }
+    .smoke-bg:nth-child(4) { bottom: 30%; right: 30%; animation-delay: 15s; }
+
+    @keyframes drift {
+      0% { transform: scale(1) translateY(0); opacity: 0.2; }
+      50% { transform: scale(1.8) translateY(-80px); opacity: 0.5; }
+      100% { transform: scale(2.5) translateY(-160px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="terminal"></div>
+  <div id="greeting">
+    كل عيد وانت بخير 🌟
+    <div class="smoke-bg"></div>
+    <div class="smoke-bg"></div>
+    <div class="smoke-bg"></div>
+    <div class="smoke-bg"></div>
+  </div>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+    const greeting = document.getElementById('greeting');
+    const lines = [];
+    for (let j = 0; j < 80; j++) {
+      lines.push("Process " + (j+1) + ": Running complex operation with parameters [alpha=" + j + ", beta=" + (j*2) + "] ...");
+    }
+    lines.push("System check complete.");
+    lines.push("Launching main sequence...");
+
+    let i = 0;
+    function typeLine() {
+      if (i < lines.length) {
+        terminal.innerHTML += lines[i] + "\n";
+        i++;
+        setTimeout(typeLine, 60);
+      } else {
+        setTimeout(() => {
+          terminal.style.display = "none"; // اخفاء الأكواد
+          greeting.style.display = "block"; // إظهار الجملة مع الأنيميشن
+        }, 500);
+      }
+    }
+    typeLine();
+  </script>
+</body>
+</html>
