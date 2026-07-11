@@ -1,0 +1,1685 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محمد أحمد - مطور مواقع ومصمم واجهات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #d4af37;
+            --primary-rgb: 212, 175, 55;
+            --bg: #080808;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: #fff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+            background: var(--bg);
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===== زر الإدارة المخفي ===== */
+        .admin-trigger {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 100;
+            cursor: pointer;
+            opacity: 0;
+        }
+
+        /* ===== لوحة الإدارة المخفية ===== */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 8, 8, 0.98);
+            z-index: 999;
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .admin-panel.active {
+            display: block;
+        }
+
+        .admin-panel.open {
+            transform: translateX(0);
+        }
+
+        .admin-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            background: rgba(var(--primary-rgb), 0.15);
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .admin-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 50px 0 25px;
+            text-align: center;
+        }
+
+        .admin-section {
+            margin-bottom: 20px;
+            background: rgba(25, 25, 25, 0.8);
+            border: 1px solid rgba(var(--primary-rgb), 0.15);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .admin-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-input {
+            width: 100%;
+            background: rgba(15, 15, 15, 0.9);
+            border: 1px solid rgba(var(--primary-rgb), 0.2);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 13px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .admin-input:focus {
+            border-color: var(--primary);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-row span {
+            font-size: 13px;
+            color: #ccc;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            left: 3px;
+            bottom: 2px;
+            background: #999;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: rgba(var(--primary-rgb), 0.35);
+            border-color: var(--primary);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(-20px);
+            background: var(--primary);
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .color-row span {
+            font-size: 13px;
+            color: #ccc;
+        }
+
+        .color-row input[type="color"] {
+            width: 46px;
+            height: 32px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .admin-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .admin-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary));
+            background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary), black 20%));
+            border: none;
+            border-radius: 12px;
+            color: #080808;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .admin-btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(var(--primary-rgb), 0.4);
+            color: var(--primary);
+        }
+
+        .admin-btn-danger {
+            background: linear-gradient(135deg, #c0392b, #a93226);
+            color: #fff;
+        }
+
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            margin: 10px auto;
+            display: block;
+        }
+
+        .admin-hint {
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .social-inputs, .service-inputs, .stat-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ===== الخلفية ===== */
+        .bg-curve-top {
+            position: absolute;
+            top: -180px;
+            left: -200px;
+            width: 500px;
+            height: 500px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-curve-top::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border: 2px solid rgba(var(--primary-rgb), 0.25);
+            border-radius: 50%;
+            top: 100px;
+            left: 100px;
+            transform: rotate(-20deg);
+        }
+
+        .bg-curve-top::after {
+            content: '';
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border: 1px solid rgba(var(--primary-rgb), 0.12);
+            border-radius: 50%;
+            top: 110px;
+            left: 110px;
+            transform: rotate(-20deg);
+        }
+
+        .bg-curve-bottom {
+            position: absolute;
+            bottom: -150px;
+            right: -180px;
+            width: 450px;
+            height: 450px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-curve-bottom::before {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border: 2px solid rgba(var(--primary-rgb), 0.2);
+            border-radius: 50%;
+            top: 50px;
+            right: 50px;
+            transform: rotate(20deg);
+        }
+
+        .bg-curve-bottom::after {
+            content: '';
+            position: absolute;
+            width: 330px;
+            height: 330px;
+            border: 1px solid rgba(var(--primary-rgb), 0.1);
+            border-radius: 50%;
+            top: 60px;
+            right: 60px;
+            transform: rotate(20deg);
+        }
+
+        .dots-bg {
+            position: absolute;
+            top: 140px;
+            right: 25px;
+            width: 70px;
+            height: 70px;
+            background-image: radial-gradient(circle, rgba(var(--primary-rgb), 0.25) 1.2px, transparent 1.2px);
+            background-size: 10px 10px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .dots-bg-2 {
+            position: absolute;
+            top: 200px;
+            left: 35px;
+            width: 50px;
+            height: 50px;
+            background-image: radial-gradient(circle, rgba(var(--primary-rgb), 0.18) 1px, transparent 1px);
+            background-size: 8px 8px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ===== الهيدر ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(25, 25, 25, 0.95);
+            border: 1px solid rgba(var(--primary-rgb), 0.2);
+            border-radius: 14px;
+            padding: 10px 14px;
+            color: var(--primary);
+            font-size: 11px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            height: 44px;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .header-btn i {
+            font-size: 17px;
+        }
+
+        .nfc-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .nfc-text .nfc-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .nfc-text .nfc-sub {
+            font-size: 9px;
+            color: #777;
+            margin-top: 1px;
+        }
+
+        /* ===== الصورة ===== */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 5px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .profile-img-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+
+        .profile-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #c9a227;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 25px rgba(201, 162, 39, 0.25), 0 0 50px rgba(201, 162, 39, 0.1);
+        }
+
+        .profile-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201, 162, 39, 0.15) 0%, transparent 70%);
+            z-index: 1;
+        }
+
+        .verified-icon {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary));
+            background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary), black 20%));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--bg);
+            z-index: 3;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .verified-icon i {
+            color: #080808;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .profile-info {
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .profile-name {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.2);
+        }
+
+        .profile-title {
+            font-size: 15px;
+            color: #bbb;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .profile-line {
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            margin: 14px auto;
+            opacity: 0.6;
+        }
+
+        .profile-bio {
+            font-size: 13px;
+            color: #999;
+            line-height: 1.7;
+            max-width: 280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== أزرار التواصل ===== */
+        .contact-btns {
+            display: flex;
+            gap: 10px;
+            padding: 0 18px;
+            margin-top: 28px;
+        }
+
+        .contact-btn {
+            flex: 1;
+            background: linear-gradient(180deg, rgba(35, 35, 35, 0.95), rgba(25, 25, 25, 0.95));
+            border: 1px solid rgba(var(--primary-rgb), 0.18);
+            border-radius: 16px;
+            padding: 16px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .contact-btn:active {
+            transform: scale(0.96);
+        }
+
+        .contact-btn i {
+            font-size: 22px;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        .contact-btn-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .contact-btn-sub {
+            font-size: 10px;
+            color: #777;
+        }
+
+        /* ===== عناوين الأقسام ===== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 35px 0 22px;
+            position: relative;
+        }
+
+        .section-line {
+            width: 55px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.5));
+        }
+
+        .section-line.left {
+            background: linear-gradient(90deg, rgba(var(--primary-rgb), 0.5), transparent);
+        }
+
+        .section-dot {
+            color: var(--primary);
+            font-size: 20px;
+            margin: 0 10px;
+            line-height: 1;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 17px;
+            font-weight: 700;
+            padding: 0 8px;
+        }
+
+        /* ===== السوشيال ===== */
+        .social-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px 8px;
+            padding: 0 18px;
+        }
+
+        .social-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .social-item:active {
+            transform: scale(0.93);
+        }
+
+        .social-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            position: relative;
+            background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
+            transition: transform 0.2s ease;
+        }
+
+        .social-item:active .social-icon-box {
+            transform: scale(0.9);
+        }
+
+        .social-icon-box i {
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.35));
+        }
+
+        .social-icon-box.instagram i { color: #e1306c; }
+        .social-icon-box.facebook i { color: #1877f2; }
+        .social-icon-box.tiktok i { color: #f2f2f2; }
+        .social-icon-box.instapay i { color: #00d09c; }
+        .social-icon-box.vodafone i { color: #ff3b3b; }
+        .social-icon-box.freefire i { color: #f2a900; }
+        .social-icon-box.pubg i { color: #f7b500; }
+        .social-icon-box.minecraft i { color: #62b455; }
+        .social-icon-box.fawry i { color: #f7a600; }
+        .social-icon-box.whatsapp i { color: #25d366; }
+        .social-icon-box.messenger i { color: #4fa8ff; }
+        .social-icon-box.x i { color: #f2f2f2; }
+        .social-icon-box.snapchat i { color: #fffc00; }
+        .social-icon-box.telegram i { color: #3caee0; }
+        .social-icon-box.discord i { color: #7289f4; }
+        .social-icon-box.linkedin i { color: #2a8de0; }
+        .social-icon-box.pinterest i { color: #ff4267; }
+        .social-icon-box.tumblr i { color: #7695b3; }
+        .social-icon-box.wechat i { color: #2fd672; }
+        .social-icon-box.signal i { color: #5b8ff5; }
+        .social-icon-box.twitch i { color: #a970ff; }
+        .social-icon-box.youtube i { color: #ff3b3b; }
+
+        .social-name {
+            font-size: 9.5px;
+            color: #999;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* ===== الخدمات ===== */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 18px;
+        }
+
+        .service-card {
+            background: linear-gradient(180deg, rgba(32, 32, 32, 0.95), rgba(22, 22, 22, 0.95));
+            border: 1px solid rgba(var(--primary-rgb), 0.1);
+            border-radius: 18px;
+            padding: 22px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+        }
+
+        .service-icon-wrap {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(212,175,55,0.14), rgba(212,175,55,0.05));
+            border: 1px solid rgba(212,175,55,0.18);
+        }
+
+        .service-icon-wrap i {
+            font-size: 18px;
+            color: var(--primary);
+        }
+
+        .service-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .service-desc {
+            font-size: 11px;
+            color: #777;
+            line-height: 1.5;
+        }
+
+        /* ===== زر الأعمال ===== */
+        .portfolio-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 28px 18px 0;
+            padding: 16px;
+            background: transparent;
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            border-radius: 50px;
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            width: calc(100% - 36px);
+            text-decoration: none;
+        }
+
+        .portfolio-btn i {
+            font-size: 18px;
+        }
+
+        /* ===== الإحصائيات ===== */
+        .stats-box {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            margin: 28px 18px 0;
+            background: linear-gradient(180deg, rgba(30, 30, 30, 0.95), rgba(20, 20, 20, 0.95));
+            border: 1px solid rgba(var(--primary-rgb), 0.1);
+            border-radius: 20px;
+            padding: 22px 10px;
+            position: relative;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .stat-item:not(:first-child)::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 35px;
+            background: linear-gradient(180deg, transparent, rgba(var(--primary-rgb), 0.2), transparent);
+        }
+
+        .stat-icon {
+            font-size: 17px;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        .stat-num {
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: #777;
+            line-height: 1.3;
+        }
+
+        /* ===== الفوتر ===== */
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            padding-bottom: 25px;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: #555;
+        }
+
+        /* ===== إشعار ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(var(--primary-rgb), 0.95);
+            color: #080808;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 2000;
+            transition: transform 0.4s ease;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== نافذة عرض الـ ID ===== */
+        .id-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .id-modal-overlay.show {
+            display: flex;
+        }
+
+        .id-modal-box {
+            width: 100%;
+            max-width: 320px;
+            background: linear-gradient(180deg, rgba(30, 30, 30, 0.98), rgba(15, 15, 15, 0.98));
+            border: 1px solid rgba(var(--primary-rgb), 0.3);
+            border-radius: 20px;
+            padding: 26px 22px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .id-modal-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin: 0 auto 14px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .id-modal-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .id-modal-value {
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 1px;
+            background: rgba(var(--primary-rgb), 0.08);
+            border: 1px solid rgba(var(--primary-rgb), 0.2);
+            border-radius: 12px;
+            padding: 14px 10px;
+            margin-bottom: 16px;
+            word-break: break-all;
+        }
+
+        .id-modal-copy {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--primary));
+            background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary), black 20%));
+            border: none;
+            border-radius: 12px;
+            color: #080808;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .id-modal-close {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            color: #888;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 13px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- زر الإدارة المخفي (invisible) -->
+    <div class="admin-trigger" id="adminTrigger"></div>
+
+    <!-- لوحة الإدارة -->
+    <div class="admin-panel" id="adminPanel">
+        <button class="admin-close" onclick="closeAdmin()"><i class="fas fa-times"></i></button>
+        
+        <h2 class="admin-title"><i class="fas fa-crown"></i> لوحة التحكم</h2>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-user"></i> الملف الشخصي</div>
+            <input type="file" id="adminImage" class="admin-input" accept="image/*" onchange="previewImage(this)">
+            <img id="imagePreview" class="image-preview" src="" alt="">
+            <p class="admin-hint">اضغط لاختيار صورة جديدة</p>
+            <input type="text" id="adminName" class="admin-input" placeholder="الاسم">
+            <input type="text" id="adminTitle" class="admin-input" placeholder="المسمى الوظيفي">
+            <textarea id="adminBio" class="admin-input admin-textarea" placeholder="نبذة عنك"></textarea>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-phone"></i> التواصل</div>
+            <div class="social-inputs">
+                <input type="text" id="adminWhatsapp" class="admin-input" placeholder="واتساب">
+                <input type="text" id="adminPhone" class="admin-input" placeholder="هاتف">
+                <input type="email" id="adminEmail" class="admin-input" placeholder="إيميل">
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-wallet"></i> أدوات الدفع الإلكتروني</div>
+            <div class="social-inputs">
+                <input type="text" id="adminInstapay" class="admin-input" placeholder="انستا باي">
+                <input type="text" id="adminVodafone" class="admin-input" placeholder="فودافون كاش">
+                <input type="text" id="adminFawry" class="admin-input" placeholder="فوري">
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-share-alt"></i> منصات التواصل الاجتماعي</div>
+            <div class="social-inputs">
+                <input type="text" id="adminFacebook" class="admin-input" placeholder="فيسبوك">
+                <input type="text" id="adminInsta" class="admin-input" placeholder="انستجرام">
+                <input type="text" id="adminSocialWhatsapp" class="admin-input" placeholder="واتساب">
+                <input type="text" id="adminMessenger" class="admin-input" placeholder="ماسنجر">
+                <input type="text" id="adminTiktok" class="admin-input" placeholder="تيك توك">
+                <input type="text" id="adminX" class="admin-input" placeholder="اكس (تويتر)">
+                <input type="text" id="adminSnapchat" class="admin-input" placeholder="سناب شات">
+                <input type="text" id="adminTelegram" class="admin-input" placeholder="تليجرام">
+                <input type="text" id="adminDiscord" class="admin-input" placeholder="ديسكورد">
+                <input type="text" id="adminLinkedin" class="admin-input" placeholder="لينكد إن">
+                <input type="text" id="adminPinterest" class="admin-input" placeholder="بينترست">
+                <input type="text" id="adminTumblr" class="admin-input" placeholder="تمبلر">
+                <input type="text" id="adminWechat" class="admin-input" placeholder="وي تشات">
+                <input type="text" id="adminSignal" class="admin-input" placeholder="سيجنال">
+                <input type="text" id="adminTwitch" class="admin-input" placeholder="تويتش">
+                <input type="text" id="adminYoutube" class="admin-input" placeholder="يوتيوب">
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-gamepad"></i> الألعاب</div>
+            <div class="social-inputs">
+                <input type="text" id="adminPubg" class="admin-input" placeholder="آيدي ببجي (PUBG ID)">
+                <input type="text" id="adminFreefire" class="admin-input" placeholder="آيدي فري فاير (Free Fire ID)">
+                <input type="text" id="adminMinecraft" class="admin-input" placeholder="ماين كرافت (لينك أو يوزر)">
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-briefcase"></i> الخدمات</div>
+            <div id="servicesInputs"></div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-chart-bar"></i> الإحصائيات</div>
+            <div id="statsInputs"></div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-eye"></i> إظهار / إخفاء الأقسام</div>
+            <div class="toggle-row">
+                <span>قسم حساباتي</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggleSocial">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span>قسم ألعابي</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggleGames">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span>قسم خدماتي</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggleServices">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span>زرار الأعمال ومعرض المشاريع</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="togglePortfolio">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            <div class="toggle-row">
+                <span>قسم الإحصائيات</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggleStats">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="admin-section-title"><i class="fas fa-palette"></i> الألوان</div>
+            <div class="color-row">
+                <span>اللون الأساسي (الذهبي)</span>
+                <input type="color" id="colorPrimary" value="#d4af37" oninput="document.documentElement.style.setProperty('--primary', this.value); document.documentElement.style.setProperty('--primary-rgb', hexToRgb(this.value))">
+            </div>
+            <div class="color-row">
+                <span>لون خلفية الصفحة</span>
+                <input type="color" id="colorBg" value="#080808" oninput="document.documentElement.style.setProperty('--bg', this.value)">
+            </div>
+            <div class="admin-hint">الدوائر والنقاط اللي في الخلفية بتتلون تلقائيًا من نفس اللون الأساسي.</div>
+        </div>
+
+        <button class="admin-btn" onclick="saveAll()"><i class="fas fa-save"></i> حفظ التغييرات</button>
+        <button class="admin-btn admin-btn-secondary" onclick="exportData()"><i class="fas fa-download"></i> تصدير نسخة</button>
+        <button class="admin-btn admin-btn-secondary" onclick="document.getElementById('importFile').click()"><i class="fas fa-upload"></i> استيراد نسخة</button>
+        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(this)">
+        <button class="admin-btn admin-btn-danger" onclick="resetData()"><i class="fas fa-undo"></i> إعادة ضبط</button>
+
+        <div class="admin-section" style="margin-top:20px;">
+            <div class="admin-section-title"><i class="fas fa-wifi"></i> كتابة كارت NFC</div>
+            <div class="admin-hint">قرّب كارت NFC فارغ من ظهر الموبايل واضغط الزر. لازم Chrome على أندرويد + الصفحة شغالة بـ HTTPS. لما حد يلمس الكارت بأي موبايل تاني (يدعم NFC) هتفتحله الصفحة دي على طول.</div>
+            <button class="admin-btn" onclick="writeToNFCCard()"><i class="fas fa-sim-card"></i> اكتب الرابط على الكارت</button>
+            <div id="nfcStatus" style="font-size:12px;color:var(--primary);text-align:center;margin-top:8px;"></div>
+        </div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <div class="page" id="mainPage">
+        <div class="bg-curve-top"></div>
+        <div class="bg-curve-bottom"></div>
+        <div class="dots-bg"></div>
+        <div class="dots-bg-2"></div>
+
+        <div class="header">
+            <button class="header-btn" onclick="handleNFC()">
+                <i class="fas fa-wifi"></i>
+                <div class="nfc-text">
+                    <span class="nfc-title">NFC</span>
+                    <span class="nfc-sub">لمسح البطاقة</span>
+                </div>
+            </button>
+            <button class="header-btn" onclick="handleShare()">
+                <i class="fas fa-share-nodes"></i>
+                <span>مشاركة</span>
+            </button>
+        </div>
+
+        <div class="profile-section">
+            <div class="profile-img-wrapper">
+                <div class="profile-glow"></div>
+                <img src="" alt="" class="profile-img" id="profileImage">
+                <div class="verified-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+            </div>
+            <div class="profile-info">
+                <h1 class="profile-name" id="profileName"></h1>
+                <p class="profile-title" id="profileTitle"></p>
+                <div class="profile-line"></div>
+                <p class="profile-bio" id="profileBio"></p>
+            </div>
+        </div>
+
+        <div class="contact-btns">
+            <a href="#" class="contact-btn" id="btnWhatsapp" target="_blank">
+                <i class="fab fa-whatsapp"></i>
+                <span class="contact-btn-title">واتساب</span>
+                <span class="contact-btn-sub">تواصل الآن</span>
+            </a>
+            <a href="#" class="contact-btn" id="btnPhone">
+                <i class="fas fa-phone"></i>
+                <span class="contact-btn-title">اتصال</span>
+                <span class="contact-btn-sub">اضغط للاتصال</span>
+            </a>
+            <a href="#" class="contact-btn" id="btnEmail">
+                <i class="fas fa-envelope"></i>
+                <span class="contact-btn-title">ايميل</span>
+                <span class="contact-btn-sub">راسلني</span>
+            </a>
+        </div>
+
+        <div id="socialSection">
+            <div class="section-header">
+                <div class="section-line left"></div>
+                <span class="section-dot">•</span>
+                <span class="section-title">حساباتي</span>
+                <span class="section-dot">•</span>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="social-grid" id="socialGrid"></div>
+        </div>
+
+        <div id="gamesSection">
+            <div class="section-header">
+                <div class="section-line left"></div>
+                <span class="section-dot">•</span>
+                <span class="section-title">ألعابي</span>
+                <span class="section-dot">•</span>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="social-grid" id="gamesGrid"></div>
+        </div>
+
+        <div id="servicesSection">
+            <div class="section-header">
+                <div class="section-line left"></div>
+                <span class="section-dot">•</span>
+                <span class="section-title">خدماتي</span>
+                <span class="section-dot">•</span>
+                <div class="section-line"></div>
+            </div>
+
+            <div class="services-grid" id="servicesGrid"></div>
+        </div>
+
+        <a href="#" class="portfolio-btn" id="portfolioLink" target="_blank">
+            <span>أعمالي و معرض المشاريع</span>
+            <i class="fas fa-briefcase"></i>
+        </a>
+
+        <div class="stats-box" id="statsBox"></div>
+
+        <div class="footer">
+            <p class="footer-text" id="footerText"></p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="id-modal-overlay" id="idModalOverlay" onclick="if(event.target===this) closeIdModal()">
+        <div class="id-modal-box">
+            <div class="id-modal-icon" id="idModalIcon"><i class="fas fa-gamepad"></i></div>
+            <div class="id-modal-title" id="idModalTitle">الآيدي</div>
+            <div class="id-modal-value" id="idModalValue">--</div>
+            <button class="id-modal-copy" onclick="copyGameId()"><i class="fas fa-copy"></i> نسخ</button>
+            <button class="id-modal-close" onclick="closeIdModal()">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // البيانات الافتراضية
+        const defaultData = {
+            profile: {
+                name: "محمد أحمد",
+                title: "مطور مواقع و مصمم واجهات",
+                bio: "أحب التصميم والبرمجة وصناعة تجارب رقمية\nتجمع بين الإبداع والأداء.",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=300&fit=crop&crop=face"
+            },
+            contact: {
+                whatsapp: "https://wa.me/201000000000",
+                phone: "tel:+201000000000",
+                email: "mailto:contact@example.com"
+            },
+            social: {
+                instapay: "https://ipn.eg",
+                vodafone: "https://vodafone.cash",
+                fawry: "",
+                facebook: "https://facebook.com",
+                instagram: "https://instagram.com",
+                whatsapp: "",
+                messenger: "",
+                tiktok: "https://tiktok.com",
+                x: "",
+                snapchat: "",
+                telegram: "",
+                discord: "",
+                linkedin: "",
+                pinterest: "",
+                tumblr: "",
+                wechat: "",
+                signal: "",
+                twitch: "",
+                youtube: ""
+            },
+            games: {
+                pubg: "",
+                freefire: "",
+                minecraft: ""
+            },
+            services: [
+                { icon: "fas fa-desktop", title: "برمجة مواقع", desc: "مواقع احترافية\nسريعة وآمنة" },
+                { icon: "fas fa-pen-nib", title: "تصميم واجهات", desc: "تصاميم عصرية\nتجربة مستخدم مميزة" },
+                { icon: "fas fa-mobile-screen", title: "تصميم متجاوب", desc: "تصميم يناسب جميع\nالشاشات" },
+                { icon: "fas fa-rocket", title: "تحسين الأداء", desc: "سرعة - سيو -\nأداء عالي" }
+            ],
+            stats: [
+                { icon: "far fa-smile", num: "50+", label: "عميل سعيد" },
+                { icon: "far fa-folder-open", num: "120+", label: "مشروع مكتمل" },
+                { icon: "fas fa-award", num: "5+", label: "سنوات خبرة" },
+                { icon: "fas fa-location-dot", num: "مصر", label: "القاهرة" }
+            ],
+            portfolio: "https://example.com",
+            settings: {
+                showSocial: true,
+                showGames: true,
+                showServices: true,
+                showPortfolio: true,
+                showStats: true,
+                primaryColor: "#d4af37",
+                bgColor: "#080808"
+            }
+        };
+
+        // تخزين آمن: لو المتصفح مانع localStorage (بعض متصفحات الموبايل أو الوضع الخاص)
+        // بيرجع لتخزين مؤقت في الذاكرة بدل ما الصفحة توقف وتفضل فاضية
+        const safeStorage = (function() {
+            let memoryStore = {};
+            let works = true;
+            try {
+                const testKey = '__test__';
+                localStorage.setItem(testKey, '1');
+                localStorage.removeItem(testKey);
+            } catch (e) {
+                works = false;
+            }
+            return {
+                getItem: function(key) {
+                    if (works) {
+                        try { return localStorage.getItem(key); } catch (e) { return memoryStore[key] || null; }
+                    }
+                    return memoryStore[key] || null;
+                },
+                setItem: function(key, value) {
+                    if (works) {
+                        try { localStorage.setItem(key, value); return; } catch (e) { /* fall through */ }
+                    }
+                    memoryStore[key] = value;
+                }
+            };
+        })();
+
+        let data;
+        try {
+            data = JSON.parse(safeStorage.getItem('cardData')) || JSON.parse(JSON.stringify(defaultData));
+        } catch (e) {
+            data = JSON.parse(JSON.stringify(defaultData));
+        }
+        if (!data.settings) data.settings = JSON.parse(JSON.stringify(defaultData.settings));
+        if (!data.games) data.games = JSON.parse(JSON.stringify(defaultData.games));
+
+        const gamesMap = {
+            pubg: { name: 'ببجي', icon: 'fas fa-crosshairs', class: 'pubg', type: 'id' },
+            freefire: { name: 'فري فاير', icon: 'fas fa-gamepad', class: 'freefire', type: 'id' },
+            minecraft: { name: 'ماين كرافت', icon: 'fas fa-cubes', class: 'minecraft', type: 'link' }
+        };
+
+        function hexToRgb(hex) {
+            hex = hex.replace('#', '');
+            if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+            const num = parseInt(hex, 16);
+            return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+        }
+
+        function applyTheme() {
+            const root = document.documentElement.style;
+            root.setProperty('--primary', data.settings.primaryColor);
+            root.setProperty('--primary-rgb', hexToRgb(data.settings.primaryColor));
+            root.setProperty('--bg', data.settings.bgColor);
+        }
+
+        function saveData() {
+            safeStorage.setItem('cardData', JSON.stringify(data));
+        }
+
+        function render() {
+            applyTheme();
+
+            const profileImgWrap = document.querySelector('.profile-img-wrapper');
+            document.getElementById('profileImage').src = data.profile.image;
+            profileImgWrap.style.display = data.profile.image ? '' : 'none';
+
+            document.getElementById('profileName').textContent = data.profile.name;
+            document.getElementById('profileName').style.display = data.profile.name ? '' : 'none';
+
+            document.getElementById('profileTitle').textContent = data.profile.title;
+            document.getElementById('profileTitle').style.display = data.profile.title ? '' : 'none';
+
+            document.querySelector('.profile-line').style.display = (data.profile.title || data.profile.bio) ? '' : 'none';
+
+            document.getElementById('profileBio').innerHTML = data.profile.bio.replace(/\n/g, '<br>');
+            document.getElementById('profileBio').style.display = data.profile.bio ? '' : 'none';
+
+            document.getElementById('footerText').textContent = `© ${data.profile.name}. جميع الحقوق محفوظة`;
+
+            document.getElementById('btnWhatsapp').href = data.contact.whatsapp;
+            document.getElementById('btnWhatsapp').style.display = data.contact.whatsapp ? '' : 'none';
+            document.getElementById('btnPhone').href = data.contact.phone;
+            document.getElementById('btnPhone').style.display = data.contact.phone ? '' : 'none';
+            document.getElementById('btnEmail').href = data.contact.email;
+            document.getElementById('btnEmail').style.display = data.contact.email ? '' : 'none';
+
+            document.querySelector('.contact-btns').style.display =
+                (data.contact.whatsapp || data.contact.phone || data.contact.email) ? '' : 'none';
+
+            const socialMap = {
+                instapay: { name: 'انستا باي', icon: 'fas fa-wallet', class: 'instapay' },
+                vodafone: { name: 'فودافون كاش', icon: 'fas fa-money-bill-wave', class: 'vodafone' },
+                fawry: { name: 'فوري', icon: 'fas fa-money-check-dollar', class: 'fawry' },
+                facebook: { name: 'فيسبوك', icon: 'fab fa-facebook-f', class: 'facebook' },
+                instagram: { name: 'انستجرام', icon: 'fab fa-instagram', class: 'instagram' },
+                whatsapp: { name: 'واتساب', icon: 'fab fa-whatsapp', class: 'whatsapp' },
+                messenger: { name: 'ماسنجر', icon: 'fab fa-facebook-messenger', class: 'messenger' },
+                tiktok: { name: 'تيك توك', icon: 'fab fa-tiktok', class: 'tiktok' },
+                x: { name: 'اكس', icon: 'fab fa-x-twitter', class: 'x' },
+                snapchat: { name: 'سناب شات', icon: 'fab fa-snapchat', class: 'snapchat' },
+                telegram: { name: 'تليجرام', icon: 'fab fa-telegram', class: 'telegram' },
+                discord: { name: 'ديسكورد', icon: 'fab fa-discord', class: 'discord' },
+                linkedin: { name: 'لينكد إن', icon: 'fab fa-linkedin-in', class: 'linkedin' },
+                pinterest: { name: 'بينترست', icon: 'fab fa-pinterest-p', class: 'pinterest' },
+                tumblr: { name: 'تمبلر', icon: 'fab fa-tumblr', class: 'tumblr' },
+                wechat: { name: 'وي تشات', icon: 'fab fa-weixin', class: 'wechat' },
+                signal: { name: 'سيجنال', icon: 'fab fa-signal-messenger', class: 'signal' },
+                twitch: { name: 'تويتش', icon: 'fab fa-twitch', class: 'twitch' },
+                youtube: { name: 'يوتيوب', icon: 'fab fa-youtube', class: 'youtube' }
+            };
+
+            const socialGrid = document.getElementById('socialGrid');
+            socialGrid.innerHTML = '';
+            Object.entries(data.social).forEach(([key, url]) => {
+                if (url && socialMap[key]) {
+                    const s = socialMap[key];
+                    socialGrid.innerHTML += `<a href="${url}" class="social-item" target="_blank"><div class="social-icon-box ${s.class}"><i class="${s.icon}"></i></div><span class="social-name">${s.name}</span></a>`;
+                }
+            });
+            document.getElementById('socialSection').style.display = (data.settings.showSocial && socialGrid.innerHTML.trim()) ? '' : 'none';
+
+            const gamesGrid = document.getElementById('gamesGrid');
+            gamesGrid.innerHTML = '';
+            Object.entries(data.games || {}).forEach(([key, val]) => {
+                if (val && gamesMap[key]) {
+                    const g = gamesMap[key];
+                    if (g.type === 'id') {
+                        gamesGrid.innerHTML += `<div class="social-item" onclick="openIdModal('${key}')"><div class="social-icon-box ${g.class}"><i class="${g.icon}"></i></div><span class="social-name">${g.name}</span></div>`;
+                    } else {
+                        gamesGrid.innerHTML += `<a href="${val}" class="social-item" target="_blank"><div class="social-icon-box ${g.class}"><i class="${g.icon}"></i></div><span class="social-name">${g.name}</span></a>`;
+                    }
+                }
+            });
+            document.getElementById('gamesSection').style.display = (data.settings.showGames && gamesGrid.innerHTML.trim()) ? '' : 'none';
+
+            const servicesGrid = document.getElementById('servicesGrid');
+            servicesGrid.innerHTML = '';
+            data.services.forEach(s => {
+                if (!s.title && !s.desc) return;
+                servicesGrid.innerHTML += `<div class="service-card"><div class="service-icon-wrap"><i class="${s.icon}"></i></div><span class="service-title">${s.title}</span><span class="service-desc">${s.desc.replace(/\n/g, '<br>')}</span></div>`;
+            });
+            document.getElementById('servicesSection').style.display = (data.settings.showServices && servicesGrid.innerHTML.trim()) ? '' : 'none';
+
+            const statsBox = document.getElementById('statsBox');
+            statsBox.innerHTML = '';
+            data.stats.forEach(s => {
+                if (!s.num && !s.label) return;
+                statsBox.innerHTML += `<div class="stat-item"><i class="${s.icon} stat-icon"></i><span class="stat-num">${s.num}</span><span class="stat-label">${s.label}</span></div>`;
+            });
+            statsBox.style.display = (data.settings.showStats && statsBox.innerHTML.trim()) ? '' : 'none';
+
+            document.getElementById('portfolioLink').href = data.portfolio;
+            document.getElementById('portfolioLink').style.display = (data.settings.showPortfolio && data.portfolio) ? '' : 'none';
+
+            // تحديث حقول الإدارة
+            document.getElementById('adminName').value = data.profile.name;
+            document.getElementById('adminTitle').value = data.profile.title;
+            document.getElementById('adminBio').value = data.profile.bio;
+            document.getElementById('imagePreview').src = data.profile.image;
+            document.getElementById('adminWhatsapp').value = data.contact.whatsapp;
+            document.getElementById('adminPhone').value = data.contact.phone;
+            document.getElementById('adminEmail').value = data.contact.email;
+            document.getElementById('adminInsta').value = data.social.instagram || '';
+            document.getElementById('adminFacebook').value = data.social.facebook || '';
+            document.getElementById('adminTiktok').value = data.social.tiktok || '';
+            document.getElementById('adminInstapay').value = data.social.instapay || '';
+            document.getElementById('adminVodafone').value = data.social.vodafone || '';
+            document.getElementById('adminFawry').value = data.social.fawry || '';
+            document.getElementById('adminSocialWhatsapp').value = data.social.whatsapp || '';
+            document.getElementById('adminMessenger').value = data.social.messenger || '';
+            document.getElementById('adminX').value = data.social.x || '';
+            document.getElementById('adminSnapchat').value = data.social.snapchat || '';
+            document.getElementById('adminTelegram').value = data.social.telegram || '';
+            document.getElementById('adminDiscord').value = data.social.discord || '';
+            document.getElementById('adminLinkedin').value = data.social.linkedin || '';
+            document.getElementById('adminPinterest').value = data.social.pinterest || '';
+            document.getElementById('adminTumblr').value = data.social.tumblr || '';
+            document.getElementById('adminWechat').value = data.social.wechat || '';
+            document.getElementById('adminSignal').value = data.social.signal || '';
+            document.getElementById('adminTwitch').value = data.social.twitch || '';
+            document.getElementById('adminYoutube').value = data.social.youtube || '';
+            document.getElementById('adminPubg').value = (data.games && data.games.pubg) || '';
+            document.getElementById('adminFreefire').value = (data.games && data.games.freefire) || '';
+            document.getElementById('adminMinecraft').value = (data.games && data.games.minecraft) || '';
+
+            const si = document.getElementById('servicesInputs');
+            si.innerHTML = '';
+            data.services.forEach((s, i) => {
+                si.innerHTML += `<input class="admin-input" value="${s.icon}" onchange="data.services[${i}].icon=this.value" placeholder="أيقونة"><input class="admin-input" value="${s.title}" onchange="data.services[${i}].title=this.value" placeholder="عنوان"><textarea class="admin-input" onchange="data.services[${i}].desc=this.value" placeholder="وصف">${s.desc}</textarea>`;
+            });
+
+            const st = document.getElementById('statsInputs');
+            st.innerHTML = '';
+            data.stats.forEach((s, i) => {
+                st.innerHTML += `<input class="admin-input" value="${s.icon}" onchange="data.stats[${i}].icon=this.value" placeholder="أيقونة"><input class="admin-input" value="${s.num}" onchange="data.stats[${i}].num=this.value" placeholder="رقم"><input class="admin-input" value="${s.label}" onchange="data.stats[${i}].label=this.value" placeholder="تسمية">`;
+            });
+
+            document.getElementById('toggleSocial').checked = data.settings.showSocial;
+            document.getElementById('toggleGames').checked = data.settings.showGames;
+            document.getElementById('toggleServices').checked = data.settings.showServices;
+            document.getElementById('togglePortfolio').checked = data.settings.showPortfolio;
+            document.getElementById('toggleStats').checked = data.settings.showStats;
+            document.getElementById('colorPrimary').value = data.settings.primaryColor;
+            document.getElementById('colorBg').value = data.settings.bgColor;
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    data.profile.image = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveAll() {
+            data.profile.name = document.getElementById('adminName').value;
+            data.profile.title = document.getElementById('adminTitle').value;
+            data.profile.bio = document.getElementById('adminBio').value;
+            data.contact.whatsapp = document.getElementById('adminWhatsapp').value;
+            data.contact.phone = document.getElementById('adminPhone').value;
+            data.contact.email = document.getElementById('adminEmail').value;
+            data.social.instagram = document.getElementById('adminInsta').value;
+            data.social.facebook = document.getElementById('adminFacebook').value;
+            data.social.tiktok = document.getElementById('adminTiktok').value;
+            data.social.instapay = document.getElementById('adminInstapay').value;
+            data.social.vodafone = document.getElementById('adminVodafone').value;
+            data.social.fawry = document.getElementById('adminFawry').value;
+            data.social.whatsapp = document.getElementById('adminSocialWhatsapp').value;
+            data.social.messenger = document.getElementById('adminMessenger').value;
+            data.social.x = document.getElementById('adminX').value;
+            data.social.snapchat = document.getElementById('adminSnapchat').value;
+            data.social.telegram = document.getElementById('adminTelegram').value;
+            data.social.discord = document.getElementById('adminDiscord').value;
+            data.social.linkedin = document.getElementById('adminLinkedin').value;
+            data.social.pinterest = document.getElementById('adminPinterest').value;
+            data.social.tumblr = document.getElementById('adminTumblr').value;
+            data.social.wechat = document.getElementById('adminWechat').value;
+            data.social.signal = document.getElementById('adminSignal').value;
+            data.social.twitch = document.getElementById('adminTwitch').value;
+            data.social.youtube = document.getElementById('adminYoutube').value;
+            data.games = data.games || {};
+            data.games.pubg = document.getElementById('adminPubg').value;
+            data.games.freefire = document.getElementById('adminFreefire').value;
+            data.games.minecraft = document.getElementById('adminMinecraft').value;
+            data.settings = data.settings || {};
+            data.settings.showSocial = document.getElementById('toggleSocial').checked;
+            data.settings.showGames = document.getElementById('toggleGames').checked;
+            data.settings.showServices = document.getElementById('toggleServices').checked;
+            data.settings.showPortfolio = document.getElementById('togglePortfolio').checked;
+            data.settings.showStats = document.getElementById('toggleStats').checked;
+            data.settings.primaryColor = document.getElementById('colorPrimary').value;
+            data.settings.bgColor = document.getElementById('colorBg').value;
+            saveData();
+            render();
+            closeAdmin();
+            showToast('تم الحفظ!');
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'my-card-data.json';
+            a.click();
+            showToast('تم التصدير!');
+        }
+
+        function importData(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    try {
+                        data = JSON.parse(e.target.result);
+                        if (!data.settings) data.settings = JSON.parse(JSON.stringify(defaultData.settings));
+                        if (!data.games) data.games = JSON.parse(JSON.stringify(defaultData.games));
+                        saveData();
+                        render();
+                        showToast('تم الاستيراد!');
+                    } catch {
+                        showToast('ملف غير صالح!');
+                    }
+                };
+                reader.readAsText(input.files[0]);
+            }
+        }
+
+        function resetData() {
+            if (confirm('متأكد؟ سيتم مسح كل شيء!')) {
+                data = JSON.parse(JSON.stringify(defaultData));
+                saveData();
+                render();
+                showToast('تم إعادة الضبط!');
+            }
+        }
+
+        // فتح الإدارة بالضغط المطول على الزاوية العلوية اليسرى (أي جهاز)
+        let pressTimer;
+        let isPressing = false;
+        const trigger = document.getElementById('adminTrigger');
+
+        function startPress(e) {
+            if (e.type === 'mousedown' && e.button !== 0) return;
+            isPressing = true;
+            pressTimer = setTimeout(() => {
+                if (isPressing) {
+                    openAdmin();
+                    isPressing = false;
+                }
+            }, 2000);
+        }
+
+        function endPress() {
+            isPressing = false;
+            clearTimeout(pressTimer);
+        }
+
+        trigger.addEventListener('touchstart', startPress, { passive: true });
+        trigger.addEventListener('touchend', endPress);
+        trigger.addEventListener('touchcancel', endPress);
+        
+        trigger.addEventListener('mousedown', startPress);
+        trigger.addEventListener('mouseup', endPress);
+        trigger.addEventListener('mouseleave', endPress);
+        
+        // منع القائمة السياقية على الزر المخفي
+        trigger.addEventListener('contextmenu', e => e.preventDefault());
+
+        function openAdmin() {
+            document.getElementById('adminPanel').classList.add('active', 'open');
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanel').classList.remove('open');
+            setTimeout(() => document.getElementById('adminPanel').classList.remove('active'), 400);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        let currentIdKey = null;
+        const gameIconColors = { pubg: '#f7b500', freefire: '#f2a900', minecraft: '#62b455' };
+
+        function openIdModal(key) {
+            const g = gamesMap[key];
+            const val = data.games[key];
+            if (!g || !val) return;
+            currentIdKey = key;
+            const color = gameIconColors[key] || 'var(--primary)';
+            document.getElementById('idModalIcon').innerHTML = `<i class="${g.icon}" style="color:${color}"></i>`;
+            document.getElementById('idModalIcon').className = 'id-modal-icon';
+            document.getElementById('idModalTitle').textContent = `آيدي ${g.name}`;
+            document.getElementById('idModalValue').textContent = val;
+            document.getElementById('idModalOverlay').classList.add('show');
+        }
+
+        function closeIdModal() {
+            document.getElementById('idModalOverlay').classList.remove('show');
+            currentIdKey = null;
+        }
+
+        function copyGameId() {
+            if (!currentIdKey) return;
+            const val = data.games[currentIdKey];
+            navigator.clipboard.writeText(val).then(() => {
+                showToast('تم نسخ الآيدي!');
+            }).catch(() => {
+                showToast('تعذر النسخ');
+            });
+        }
+
+        function handleNFC() {
+            if ('NDEFReader' in window) {
+                new NDEFReader().scan().then(() => showToast('جاري المسح...')).catch(() => showToast('افتح NFC'));
+            } else {
+                showToast('NFC غير مدعوم');
+            }
+        }
+
+        // كتابة رابط الصفحة على كارت NFC فارغ
+        async function writeToNFCCard() {
+            const statusEl = document.getElementById('nfcStatus');
+
+            if (!('NDEFReader' in window)) {
+                statusEl.textContent = 'المتصفح ده مش بيدعم Web NFC. لازم تستخدم Chrome على أندرويد.';
+                showToast('NFC غير مدعوم على الجهاز/المتصفح ده');
+                return;
+            }
+
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+                statusEl.textContent = 'لازم الصفحة تكون شغالة على HTTPS علشان الكتابة تشتغل.';
+                showToast('محتاج HTTPS');
+                return;
+            }
+
+            try {
+                const ndef = new NDEFReader();
+                statusEl.textContent = 'قرّب الكارت من ظهر الموبايل الآن...';
+                showToast('قرّب الكارت من الموبايل...');
+
+                await ndef.write({
+                    records: [
+                        { recordType: "url", data: location.href }
+                    ]
+                });
+
+                statusEl.textContent = 'تم الحفظ بنجاح! أي موبايل تاني هيلمس الكارت هيفتحله الصفحة دي.';
+                showToast('تم الحفظ على الكارت!');
+            } catch (err) {
+                console.error(err);
+                if (err.name === 'NotAllowedError') {
+                    statusEl.textContent = 'رفضت الصلاحية. لازم توافق على استخدام NFC.';
+                } else if (err.name === 'NetworkError') {
+                    statusEl.textContent = 'مفيش كارت اتلمس، أو الكارت اتشال بسرعة. جرب تاني وسيب الكارت لاصق شوية.';
+                } else {
+                    statusEl.textContent = 'حصل خطأ: ' + err.message;
+                }
+                showToast('فشلت الكتابة، حاول تاني');
+            }
+        }
+
+        function handleShare() {
+            if (navigator.share) {
+                navigator.share({ title: data.profile.name, text: data.profile.title, url: location.href }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(location.href);
+                showToast('تم النسخ!');
+            }
+        }
+
+        try {
+            render();
+        } catch (e) {
+            console.error('render error:', e);
+            document.getElementById('mainPage').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
